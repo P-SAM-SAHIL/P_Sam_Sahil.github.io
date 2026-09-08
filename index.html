@@ -13,20 +13,21 @@
   <style>
     /* --- CSS VARIABLES FOR THEME --- */
     :root {
-      /* Default Dark Mode Variables */
       --bg-color: #121212;
       --text-color: #e0e0e0;
       --card-bg: #1e1e1e;
-      --section-bg: #181818; /* Slightly lighter for alternating sections */
+      --section-bg: #181818;
       --navbar-bg: #1e1e1e;
       --border-color: #333;
       --muted-text: #a0a0a0;
       --link-color: #799aff;
       --link-hover: #a3baff;
       --shadow-color: rgba(0,0,0,0.5);
+      --award-color: #ffb224;
+      --award-bg: rgba(255,178,36,0.12);
+      --award-border: rgba(255,178,36,0.35);
     }
 
-    /* Light Mode Overrides */
     body.light-mode {
       --bg-color: #ffffff;
       --text-color: #292929;
@@ -38,9 +39,13 @@
       --link-color: #5872ff;
       --link-hover: #2a4bfe;
       --shadow-color: rgba(0,0,0,0.05);
+      --award-color: #9a6b00;
+      --award-bg: rgba(255,178,36,0.15);
+      --award-border: rgba(154,107,0,0.3);
     }
 
-    /* Base Styles using Variables */
+    html { scroll-behavior: smooth; }
+
     body {
       font-family: 'Roboto', sans-serif;
       color: var(--text-color);
@@ -48,119 +53,212 @@
       padding-top: 70px;
       transition: background-color 0.3s, color 0.3s;
     }
-    
+
+    /* FIX: prevents fixed navbar from covering section headings when jumping via nav links */
+    section { scroll-margin-top: 85px; }
+
     a { color: var(--link-color); text-decoration: none; transition: color 0.2s; }
     a:hover { color: var(--link-hover); text-decoration: underline; }
-    
-    /* Navigation */
+
+    /* --- Navigation --- */
     .navbar {
       box-shadow: 0 1px 0 var(--border-color);
       background: var(--navbar-bg);
       transition: background-color 0.3s;
     }
-    .navbar-brand {
-      font-family: 'Montserrat', sans-serif;
-      font-weight: 700;
-      color: var(--text-color);
-    }
-    .navbar-brand:hover { color: var(--text-color); }
+    .navbar-brand { font-family: 'Montserrat', sans-serif; font-weight: 700; color: var(--text-color) !important; }
+    .navbar-brand:hover { color: var(--text-color) !important; text-decoration: none; }
     .nav-link { color: var(--text-color) !important; }
 
-    /* Theme Toggle Button */
     .theme-toggle {
-      background: none;
-      border: none;
-      color: var(--text-color);
-      cursor: pointer;
-      font-size: 1.2rem;
-      padding: 0 10px;
-      margin-left: 15px;
+      background: none; border: none; color: var(--text-color);
+      cursor: pointer; font-size: 1.2rem; padding: 0 10px; margin-left: 15px;
     }
     .theme-toggle:focus { outline: none; }
 
-    /* Profile Section */
-    #profile { text-align: center; padding: 30px 0; }
+    /* --- Section Layout (consistent, centered headings — fixes old side-heading misalignment) --- */
+    .home-section { padding: 50px 0; }
+    .bg-alternate { background-color: var(--section-bg); transition: background-color 0.3s; }
+
+    .section-heading {
+      font-family: 'Montserrat', sans-serif;
+      font-weight: 700;
+      font-size: 1.7rem;
+      text-align: center;
+      position: relative;
+      padding-bottom: 12px;
+      margin-bottom: 35px;
+      color: var(--text-color);
+    }
+    .section-heading::after {
+      content: '';
+      position: absolute;
+      bottom: 0; left: 50%;
+      transform: translateX(-50%);
+      width: 64px; height: 3px;
+      background: var(--link-color);
+      border-radius: 2px;
+    }
+
+    /* Left-accent headings inside the About section */
+    .about-heading {
+      font-family: 'Montserrat', sans-serif;
+      font-weight: 700;
+      font-size: 1.35rem;
+      color: var(--text-color);
+      border-left: 4px solid var(--link-color);
+      padding-left: 12px;
+      margin: 30px 0 15px;
+    }
+    .about-heading:first-child { margin-top: 0; }
+
+    /* --- Profile --- */
+    #profile { text-align: center; padding: 10px 0 20px; }
     .portrait {
-      width: 300px;
-      height: 300px;
+      width: 260px; height: 260px;
       margin: 0 auto;
       border-radius: 50%;
       object-fit: cover;
-      box-shadow: 0 5px 10px var(--shadow-color);
+      box-shadow: 0 5px 15px var(--shadow-color);
     }
     .portrait-title h2 {
       font-family: 'Montserrat', sans-serif;
-      font-weight: 700;
-      font-size: 1.75rem;
-      margin-top: 15px;
-      margin-bottom: 5px;
+      font-weight: 700; font-size: 1.75rem;
+      margin: 15px 0 6px;
       color: var(--text-color);
     }
-    .portrait-title h3 {
-      font-size: 1rem;
-      font-weight: 300;
-      color: var(--muted-text);
-      margin-bottom: 5px;
-    }
+    .portrait-title h3 { font-size: 0.98rem; font-weight: 300; color: var(--muted-text); margin-bottom: 4px; }
     .network-icon {
-      list-style: none;
-      padding: 0;
-      margin-top: 20px;
-      display: flex;
-      justify-content: center;
-      gap: 15px;
+      list-style: none; padding: 0; margin-top: 18px;
+      display: flex; justify-content: center; flex-wrap: wrap; gap: 14px;
     }
     .big-icon { font-size: 1.5rem; color: var(--text-color); transition: color 0.2s; }
     .big-icon:hover { color: var(--link-color); }
 
-    /* Main Sections */
-    .home-section { padding: 40px 0; }
-    /* Helper class for alternating backgrounds */
-    .bg-alternate { background-color: var(--section-bg) !important; transition: background-color 0.3s; }
-
-    h1 { font-family: 'Montserrat', sans-serif; font-weight: 700; font-size: 1.8rem; margin-bottom: 20px; color: var(--text-color); }
-    h3 { font-family: 'Montserrat', sans-serif; font-weight: 700; font-size: 1.2rem; margin-top: 20px; color: var(--text-color); }
-    
-    /* Lists */
-    .ul-edu { list-style: none; padding-left: 0; }
-    .ul-edu li { position: relative; margin-bottom: 20px; padding-left: 30px; }
-    .ul-edu li .fa-li { position: absolute; left: 0; top: 5px; color: var(--text-color); }
-    .institution { font-size: 0.9rem; color: var(--muted-text); }
-    .course { font-weight: bold; }
-
-    /* Interests */
-    .ul-interests { list-style: none; padding-left: 0; column-count: 2; }
-    .interest-list-item { margin-bottom: 10px; position: relative; padding-left: 25px; }
+    /* --- Interests (grid instead of column-count — fixes uneven alignment) --- */
+    .ul-interests {
+      list-style: none; padding-left: 0; margin-bottom: 0;
+      display: grid; grid-template-columns: 1fr 1fr; gap: 9px 12px;
+    }
+    .interest-list-item { position: relative; padding-left: 24px; font-size: 0.95rem; }
     .interest-list-item i { position: absolute; left: 0; top: 4px; color: var(--link-color); }
 
-    /* Publications & Projects */
+    /* --- Education --- */
+    .ul-edu { list-style: none; padding-left: 0; }
+    .ul-edu li { position: relative; margin-bottom: 16px; padding-left: 30px; }
+    .ul-edu li .fa-li { position: absolute; left: 0; top: 5px; color: var(--link-color); }
+    .institution { font-size: 0.88rem; color: var(--muted-text); margin: 0; }
+    .course { font-weight: bold; margin: 0 0 2px; }
+
+    /* --- Experience (flex header — fixes the old two-column misalignment) --- */
+    .exp-item {
+      border-left: 2px solid var(--border-color);
+      padding-left: 18px; margin: 0 0 28px 4px;
+    }
+    .exp-item:last-child { margin-bottom: 0; }
+    .exp-head {
+      display: flex; justify-content: space-between; align-items: flex-start;
+      flex-wrap: wrap; gap: 2px 12px;
+    }
+    .exp-role { font-family: 'Montserrat', sans-serif; font-weight: 700; font-size: 1.02rem; color: var(--text-color); }
+    .exp-org { font-size: 0.92rem; color: var(--link-color); font-weight: 500; }
+    .exp-meta { font-size: 0.82rem; color: var(--muted-text); }
+    .exp-dates { font-size: 0.85rem; color: var(--muted-text); font-weight: 500; white-space: nowrap; padding-top: 2px; }
+    .exp-desc { margin: 8px 0 0; padding-left: 18px; }
+    .exp-desc li { font-size: 0.92rem; line-height: 1.55; margin-bottom: 6px; }
+
+    /* --- News (aligned date column) --- */
+    .news-list { list-style: none; padding-left: 0; max-width: 900px; margin: 0 auto; }
+    .news-list li { position: relative; padding-left: 105px; margin-bottom: 16px; line-height: 1.55; font-size: 0.95rem; }
+    .news-date {
+      position: absolute; left: 0; top: 1px; width: 92px;
+      font-weight: 700; font-size: 0.78rem; letter-spacing: 0.03em;
+      color: var(--link-color); text-transform: uppercase;
+    }
+
+    /* --- Awards --- */
+    .awards-grid {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(330px, 1fr));
+      gap: 20px; max-width: 1040px; margin: 0 auto;
+    }
+    .award-item {
+      display: flex; align-items: flex-start; gap: 15px;
+      background: var(--card-bg);
+      border: 1px solid var(--border-color);
+      border-radius: 10px;
+      padding: 18px 20px;
+      box-shadow: 0 2px 10px var(--shadow-color);
+    }
+    .award-icon {
+      flex-shrink: 0;
+      width: 40px; height: 40px;
+      display: flex; align-items: center; justify-content: center;
+      border-radius: 50%; font-size: 1.1rem;
+      background: var(--award-bg); color: var(--award-color);
+    }
+    .award-text { font-size: 0.93rem; line-height: 1.55; }
+    .award-title { font-weight: 700; color: var(--text-color); }
+
+    /* --- Publications --- */
+    .pub-stats { text-align: center; font-size: 0.95rem; color: var(--muted-text); margin: -10px 0 30px; }
+    .pub-list { max-width: 920px; margin: 0 auto; }
+    .pub-item {
+      border-left: 3px solid var(--border-color);
+      padding: 2px 0 2px 18px; margin-bottom: 34px;
+      transition: border-color 0.2s;
+    }
+    .pub-item:hover { border-left-color: var(--link-color); }
+    .pub-title { font-family: 'Montserrat', sans-serif; font-weight: 700; font-size: 1.05rem; line-height: 1.45; margin: 0 0 5px; }
+    .pub-authors { font-size: 0.9rem; color: var(--muted-text); margin: 0 0 3px; }
+    .pub-venue { font-size: 0.88rem; color: var(--muted-text); font-style: italic; margin: 0 0 8px; }
+    .pub-summary { font-size: 0.88rem; color: var(--muted-text); line-height: 1.5; margin: 8px 0 0; }
+    .award-badge {
+      display: inline-block; font-style: normal; font-size: 0.72rem; font-weight: 700;
+      padding: 2px 10px; border-radius: 12px;
+      background: var(--award-bg); color: var(--award-color);
+      border: 1px solid var(--award-border);
+      vertical-align: middle; margin-left: 6px; white-space: nowrap;
+    }
+
+    /* --- Buttons --- */
     .btn-links .btn {
-      border-radius: 30px;
-      font-size: 0.75rem;
-      padding: 3px 12px;
-      margin-right: 5px;
-      text-transform: uppercase;
-      font-weight: bold;
+      border-radius: 30px; font-size: 0.72rem; padding: 3px 14px; margin: 3px 6px 0 0;
+      text-transform: uppercase; font-weight: 700;
     }
-    .btn-outline-primary { color: var(--link-color); border-color: var(--link-color); }
+    .btn-outline-primary { color: var(--link-color); border-color: var(--link-color); background: transparent; }
     .btn-outline-primary:hover { background-color: var(--link-color); color: var(--bg-color); }
-    
-    .card { 
-      border: none; 
-      box-shadow: 0 0 10px var(--shadow-color); 
-      margin-bottom: 30px; 
+
+    /* --- Project Cards --- */
+    .card {
+      border: 1px solid var(--border-color); border-radius: 10px;
+      box-shadow: 0 2px 10px var(--shadow-color);
+      margin-bottom: 26px; height: 100%;
       background-color: var(--card-bg);
-      transition: background-color 0.3s;
+      transition: background-color 0.3s, transform 0.2s;
     }
-    .card-text { padding: 15px; }
-    .card-text h4 { font-size: 1.1rem; font-weight: bold; margin-bottom: 5px; color: var(--text-color); }
-    .card-text p { font-size: 0.9rem; color: var(--muted-text); margin-bottom: 0; }
+    .card:hover { transform: translateY(-3px); }
+    .card-text { padding: 18px 20px; }
+    .card-text h4 { font-family: 'Montserrat', sans-serif; font-size: 1.05rem; font-weight: 700; margin: 0 0 8px; color: var(--text-color); }
+    .card-text p { font-size: 0.9rem; color: var(--muted-text); margin: 0 0 4px; line-height: 1.5; }
+
+    /* --- Skills --- */
+    .skill-group { max-width: 900px; margin: 0 auto 18px; display: flex; align-items: flex-start; flex-wrap: wrap; gap: 10px 18px; }
+    .skill-label { font-family: 'Montserrat', sans-serif; font-weight: 700; font-size: 0.95rem; min-width: 200px; padding-top: 5px; }
+    .skill-label i { color: var(--link-color); margin-right: 8px; }
+    .skills-row { display: flex; flex-wrap: wrap; gap: 8px; }
+    .skill-pill { background: var(--card-bg); border: 1px solid var(--border-color); border-radius: 20px; padding: 5px 14px; font-size: 0.88rem; }
 
     .text-muted { color: var(--muted-text) !important; }
 
-    /* Mobile Responsive tweaks */
-    @media (max-width: 768px) {
-      .ul-interests { column-count: 1; }
+    /* --- Mobile fixes --- */
+    @media (max-width: 991px) {
+      .navbar-collapse { background: var(--navbar-bg); padding: 10px 15px; border-radius: 8px; margin-top: 8px; }
+    }
+    @media (max-width: 576px) {
+      .ul-interests { grid-template-columns: 1fr; }
+      .news-list li { padding-left: 0; }
+      .news-date { position: static; display: block; width: 100%; margin-bottom: 3px; }
+      .exp-dates { padding-top: 0; }
     }
   </style>
 </head>
@@ -169,8 +267,8 @@
 
   <nav class="navbar navbar-expand-lg fixed-top">
     <div class="container">
-      <a class="navbar-brand" href="#">P Sam Sahil</a>
-      
+      <a class="navbar-brand" href="#top">P Sam Sahil</a>
+
       <div class="d-flex align-items-center order-lg-last">
         <button class="navbar-toggler ml-2" type="button" data-toggle="collapse" data-target="#navbar">
           <span class="navbar-toggler-icon" style="display:flex;align-items:center;justify-content:center;">
@@ -183,6 +281,7 @@
         <ul class="navbar-nav ml-auto align-items-center">
           <li class="nav-item"><a class="nav-link" href="#about">About</a></li>
           <li class="nav-item"><a class="nav-link" href="#news">News</a></li>
+          <li class="nav-item"><a class="nav-link" href="#awards">Awards</a></li>
           <li class="nav-item"><a class="nav-link" href="#publications">Publications</a></li>
           <li class="nav-item"><a class="nav-link" href="#projects">Projects</a></li>
           <li class="nav-item"><a class="nav-link" href="#">CV</a></li>
@@ -196,20 +295,22 @@
     </div>
   </nav>
 
+  <!-- ==================== ABOUT ==================== -->
   <section id="about" class="home-section">
     <div class="container">
       <div class="row">
-        
+
         <div class="col-12 col-lg-4">
           <div id="profile">
-            
+
             <img class="portrait" src="profile_photo.png" alt="P Sam Sahil">
 
             <div class="portrait-title">
               <h2>P Sam Sahil</h2>
-              <h3>Visiting UG Research Fellow</h3>
+              <h3>Visiting UG Research Fellow &amp; RA Intern</h3>
               <h3>
-                <a href="https://www.harvard.edu/" target="_blank">Harvard University</a>
+                <a href="https://www.harvard.edu/" target="_blank">Harvard University</a> ·
+                <a href="https://www.northwestern.edu/" target="_blank">Northwestern University</a>
               </h3>
             </div>
 
@@ -217,35 +318,36 @@
               <li><a href="mailto:p.samsahil2003@gmail.com"><i class="fas fa-envelope big-icon"></i></a></li>
               <li><a href="https://www.linkedin.com/in/p-sam-sahil-782755245/"><i class="fab fa-linkedin big-icon"></i></a></li>
               <li><a href="https://github.com/P-SAM-SAHIL"><i class="fab fa-github big-icon"></i></a></li>
-              <li><a href="https://scholar.google.com/citations?user=iZSvkDoAAAAJ&hl=en"><i class="ai ai-google-scholar big-icon"></i></a></li>
+              <li><a href="https://scholar.google.com/citations?user=iZSvkDoAAAAJ&hl=en&authuser=2"><i class="ai ai-google-scholar big-icon"></i></a></li>
             </ul>
           </div>
         </div>
 
         <div class="col-12 col-lg-8">
-          <h1>Biography</h1>
-          <p>I am an undergraduate researcher in Computer Science Engineering, currently focusing on <strong>NLP, Interpretability</strong>, <strong>Social Computing</strong>, and <strong>Safety & Alignment</strong> in Large Language Models. My research aims to build pipelines that analyze  biases and causal mechanisms within transformer models.</p>
-          
-          <p>I will soon be joining the <strong>Hatzenbuehler Lab at Harvard University</strong> as a Visiting Research Fellow. Previously, I have worked with labs at <strong>Northwestern University</strong>, <strong>NTU Singapore</strong>, and the <strong>University of Hamburg</strong>.</p>
+          <div class="about-heading">Biography</div>
+          <p>I am a graduate researcher in Computer Science Engineering, focusing on <strong>NLP</strong>, <strong>Interpretability</strong>, <strong>Social Computing</strong>, and <strong>Safety &amp; Alignment</strong> in Large Language Models. My research builds pipelines that analyze biases and causal mechanisms within transformer models.</p>
 
-          <div class="row">
+          <p>I am currently a Visiting Undergraduate Research Fellow at <strong>Harvard University</strong> and a Research Assistant Intern at <strong>Northwestern University</strong>. I recently collaborated with the <strong>University of Oxford</strong> on mechanistic interpretability and AI safety, and previously worked with the <strong>University of Hamburg (HCDS Lab)</strong> and <strong>NIT Agartala</strong>.</p>
+
+          <div class="row mt-2">
             <div class="col-md-5">
-              <h3>Interests</h3>
+              <div class="about-heading">Interests</div>
               <ul class="ul-interests">
                 <li class="interest-list-item"><i class="fas fa-brain"></i>Interpretability</li>
                 <li class="interest-list-item"><i class="fas fa-comments"></i>NLP</li>
                 <li class="interest-list-item"><i class="fas fa-users"></i>Social Computing</li>
-                <li class="interest-list-item"><i class="fas fa-shield-alt"></i>Safety & Alignment</li>
+                <li class="interest-list-item"><i class="fas fa-shield-alt"></i>Safety &amp; Alignment</li>
               </ul>
             </div>
             <div class="col-md-7">
-              <h3>Education</h3>
+              <div class="about-heading">Education</div>
               <ul class="ul-edu">
                 <li>
                   <i class="fa-li fas fa-graduation-cap"></i>
                   <div class="description">
                     <p class="course">B.E. in Computer Science Engineering</p>
-                    <p class="institution">Visvesvaraya Technological University (VTU), India, 2026</p>
+                    <p class="institution">Visvesvaraya Technological University (VTU), India</p>
+                    <p class="institution">Nov 2022 – Aug 2026 · 79% (First Class with Distinction)</p>
                   </div>
                 </li>
               </ul>
@@ -254,152 +356,241 @@
         </div>
       </div>
 
-      <div class="row mt-4">
+      <!-- Experience (single column, flex aligned) -->
+      <div class="about-heading mt-5">Experience</div>
+      <div class="row">
         <div class="col-12">
-            <h3>Experience</h3>
-            <div class="row">
-                <div class="col-md-6">
-                    <ul class="ul-edu">
-                        <li>
-                            <i class="fa-li fas fa-university"></i>
-                            <div class="description">
-                            <p class="course">Visiting UG Research Fellow</p>
-                            <p class="institution"><strong>Harvard University</strong> (Hatzenbuehler Lab) | <em>Mar 2026 – Jul 2026</em></p>
-                            </div>
-                        </li>
-                        <li>
-                            <i class="fa-li fas fa-flask"></i>
-                            <div class="description">
-                            <p class="course">Research Assistant Intern</p>
-                            <p class="institution"><strong>Northwestern University</strong> (Kellogg School) | <em>Jan 2026 – Jun 2026</em></p>
-                            </div>
-                        </li>
-                        <li>
-                            <i class="fa-li fas fa-globe-asia"></i>
-                            <div class="description">
-                            <p class="course">Research Intern</p>
-                            <p class="institution"><strong>NTU Singapore</strong> | <em>Jan 2026 – Feb 2026</em></p>
-                            </div>
-                        </li>
-                    </ul>
-                </div>
-                <div class="col-md-6">
-                    <ul class="ul-edu">
-                        <li>
-                            <i class="fa-li fas fa-laptop-code"></i>
-                            <div class="description">
-                            <p class="course">Research Intern (Organizer SemEval '26)</p>
-                            <p class="institution"><strong>University of Hamburg</strong> (HCDS Lab) | <em>Aug 2025 – Present</em></p>
-                            </div>
-                        </li>
-                        <li>
-                            <i class="fa-li fas fa-code"></i>
-                            <div class="description">
-                            <p class="course">Research Intern</p>
-                            <p class="institution"><strong>NIT Agartala</strong> | <em>Jan 2025 – Dec 2025</em></p>
-                            </div>
-                        </li>
-                    </ul>
-                </div>
+
+          <div class="exp-item">
+            <div class="exp-head">
+              <div>
+                <div class="exp-role">Visiting Undergraduate Research Fellow &amp; RA Intern</div>
+                <div class="exp-org">Harvard University &amp; Northwestern University</div>
+                <div class="exp-meta">Remote</div>
+              </div>
+              <span class="exp-dates">Jan 2026 – Aug 2026</span>
             </div>
+            <ul class="exp-desc">
+              <li>Architected a high-throughput spatio-temporal data pipeline in Python to ingest, clean, and process ~20M scanned articles (~350GB) from the <a href="https://huggingface.co/datasets/dell-research-harvard/AmericanStories" target="_blank">American Stories dataset</a>.</li>
+              <li>Engineered NLP preprocessing workflows and geo-tagging modules to extract structured location and entity metadata from historical U.S. newspaper archives.</li>
+              <li>Developed analytical frameworks to quantify and detect reporting biases and sentiment shifts across regional publications over time.</li>
+            </ul>
+          </div>
+
+          <div class="exp-item">
+            <div class="exp-head">
+              <div>
+                <div class="exp-role">Research Collaborator (Interpretability &amp; AI Safety)</div>
+                <div class="exp-org">University of Oxford</div>
+                <div class="exp-meta">Collaborative Research · Remote</div>
+              </div>
+              <span class="exp-dates">Feb 2026 – Mar 2026</span>
+            </div>
+            <ul class="exp-desc">
+              <li>Developed the <em>Patchscope-For-Neuron</em> pipeline to causally test neuron reactivation in Gemma-2-2B by injecting residual stream vectors into new contexts via TransformerLens. <a href="https://github.com/P-SAM-SAHIL/Patchscope-For-Neuron" target="_blank">Repo</a></li>
+              <li>Integrated Sparse Autoencoders (SAEs) to decompose hidden representations into interpretable features, verifying how neurons respond to intrinsic semantic features rather than original textual context.</li>
+              <li>Co-authored <strong>"Beyond Auto-Interpretability: Mapping a Hierarchical Math Circuit in Gemma-2-2B via Gradient-Based Patchscopes"</strong>. <a href="https://mechanistic-interpretability-lab.pubpub.org/pub/0058vfby/" target="_blank">Report</a> · <a href="https://github.com/P-SAM-SAHIL/GradientBased-Patchscope-for-Neuron" target="_blank">Repo</a></li>
+            </ul>
+          </div>
+
+          <div class="exp-item">
+            <div class="exp-head">
+              <div>
+                <div class="exp-role">Research Intern</div>
+                <div class="exp-org">University of Hamburg (HCDS Lab), Germany</div>
+                <div class="exp-meta">Remote</div>
+              </div>
+              <span class="exp-dates">Aug 2025 – Present</span>
+            </div>
+            <ul class="exp-desc">
+              <li>Co-first authored research on the illusion of cross-lingual safety transfer in LLMs, developing a Latent Geometric Framework to evaluate hidden-state refusal representations across African languages using the novel LoDNA dataset.</li>
+              <li><strong>Co-Organizer, SemEval 2026 Task 9:</strong> led a global competition on multilingual online polarization detection (Top 6 on CodaLab, 1,000+ participants). <a href="https://polar-semeval.github.io/tasks.html" target="_blank">Website</a></li>
+              <li><strong>POLAR:</strong> developed scalable scripts for classification and dataset splitting across 22+ languages (110K+ samples); integrated LLM-based pipelines for few-shot and zero-shot learning on GPU clusters.</li>
+              <li><strong>AI4Democracy:</strong> built an automated monitoring platform to detect and track antidemocratic narratives across 500+ daily web-scraped sources using RoBERTa and Llama 2 / Gemma 2 pipelines.</li>
+              <li>Contributed to the <a href="https://www.hcds.uni-hamburg.de/en/research/ai-map.html" target="_blank">AI-MAP project</a>, supported by the <strong>Google Award for Inclusion Research</strong>.</li>
+            </ul>
+          </div>
+
+          <div class="exp-item">
+            <div class="exp-head">
+              <div>
+                <div class="exp-role">Research Intern</div>
+                <div class="exp-org">National Institute of Technology Agartala</div>
+                <div class="exp-meta">Remote</div>
+              </div>
+              <span class="exp-dates">Jan 2025 – Dec 2025</span>
+            </div>
+            <ul class="exp-desc">
+              <li><strong>SemEval-2025 Task 11 (Multilingual Multi-label Emotion Detection):</strong> achieved top-10 ranks across multiple languages out of 720 participants — Russian 7th, French 8th, Hausa 8th, Hindi 9th. <a href="https://aclanthology.org/2025.semeval-1.12/" target="_blank">Paper</a></li>
+            </ul>
+          </div>
+
         </div>
       </div>
     </div>
   </section>
 
+  <!-- ==================== NEWS ==================== -->
   <section id="news" class="home-section bg-alternate">
     <div class="container">
-      <div class="row">
-        <div class="col-12 col-lg-2">
-          <h1>🗞️ News</h1>
+      <h1 class="section-heading">🗞️ News</h1>
+      <ul class="news-list">
+        <li><span class="news-date">2026</span>🏆 <strong>Best Paper Award</strong> at EEUCA (ACL 2026) for the POLAR benchmark, and 🥈 <strong>Runner-Up Award</strong> at SemEval 2026 for Task 9!</li>
+        <li><span class="news-date">2026</span>Paper accepted (Poster) at the <strong>IJCAI 2026 Workshop LM4UC</strong> — LLM Safety Alignment in Low-Resource Languages.</li>
+        <li><span class="news-date">Feb 2026</span><em>Agents of Chaos</em> featured in <strong>Science</strong>, <strong>Times of India</strong>, <strong>ZDNet</strong>, and <strong>Import AI</strong> (by Anthropic co-founder Jack Clark) — 5M+ views on X! 📰</li>
+        <li><span class="news-date">Feb 2026</span>Co-authored <strong>Agents of Chaos</strong>, an exploratory red-teaming study on autonomous language models.</li>
+        <li><span class="news-date">Feb 2026</span>Started a research collaboration with the <strong>University of Oxford</strong> on interpretability &amp; AI safety.</li>
+        <li><span class="news-date">Jan 2026</span>Joined <strong>Harvard University</strong> as Visiting UG Research Fellow &amp; <strong>Northwestern University</strong> as RA Intern.</li>
+        <li><span class="news-date">Aug 2025</span>Organizing member for <strong>SemEval 2026 Task 9</strong>: Detecting Multilingual Polarization. 🌍</li>
+        <li><span class="news-date">Jan 2025</span>Ranked 7th (Russian), 8th (French, Hausa), and 9th (Hindi) in <strong>SemEval-2025 Task 11</strong> Emotion Detection, out of 720 participants.</li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- ==================== AWARDS ==================== -->
+  <section id="awards" class="home-section">
+    <div class="container">
+      <h1 class="section-heading">🏆 Awards &amp; Honors</h1>
+      <div class="awards-grid">
+
+        <div class="award-item">
+          <div class="award-icon"><i class="fas fa-trophy"></i></div>
+          <div class="award-text"><span class="award-title">Best Paper Award</span> — EEUCA, ACL 2026, for the POLAR benchmark.</div>
         </div>
-        <div class="col-12 col-lg-10">
-          <ul>
-            <li><strong>Feb 2026:</strong> Co-authored <strong>Agents of Chaos</strong>, a new exploratory red-teaming study on autonomous language models! </li>
-            <li><strong>Feb 2026:</strong> Accepted as a Visiting Undergraduate Research Fellow at <strong>Harvard University</strong>! 🎓</li>
-            <li><strong>Jan 2026:</strong> Started Research Internship at <strong>Northwestern University</strong> (Remote).</li>
-            <li><strong>Aug 2025:</strong> Organizing member for <strong>SemEval 2026 Task 9</strong>: Detecting Multilingual Polarization. 🌍</li>
-            <li><strong>Jan 2025:</strong> Ranked 7th (Russian) and 9th (Hindi) in SemEval-2025 Task 11 Emotion Detection.</li>
-          </ul>
+
+        <div class="award-item">
+          <div class="award-icon"><i class="fas fa-medal"></i></div>
+          <div class="award-text"><span class="award-title">Runner-Up Award</span> — SemEval, ACL 2026, for SemEval-2026 Task 9.</div>
         </div>
+
+        <div class="award-item">
+          <div class="award-icon"><i class="fas fa-newspaper"></i></div>
+          <div class="award-text"><span class="award-title">Featured in Prominent Media</span> — <em>Agents of Chaos</em> highlighted in <a href="https://www.science.org/content/article/ai-algorithms-can-become-agents-chaos" target="_blank">Science</a>, <a href="https://timesofindia.indiatimes.com/city/bengaluru/when-ai-gets-keys-agents-of-chaos-leak-secrets-wipe-systems/articleshow/128804037.cms" target="_blank">Times of India</a>, <a href="https://www.zdnet.com/article/ai-agents-are-out-of-control-mit-study/" target="_blank">ZDNet</a>, and <a href="https://open.substack.com/pub/importai/p/import-ai-447-the-agi-economy-testing" target="_blank">Import AI</a> (Jack Clark), reaching 5M+ views on <a href="https://x.com/simplifyinAI/status/2030012329480618313?s=20" target="_blank">X</a>.</div>
+        </div>
+
+        <div class="award-item">
+          <div class="award-icon"><i class="fas fa-chart-line"></i></div>
+          <div class="award-text"><span class="award-title">Top 6 Benchmark Rank</span> on CodaLab for the organized <strong>SemEval 2026 Task 9</strong> (out of 1,000+ participants and 9,800 submissions).</div>
+        </div>
+
+        <div class="award-item">
+          <div class="award-icon"><i class="fas fa-award"></i></div>
+          <div class="award-text"><span class="award-title">Top 10 Ranks</span> in SemEval-2025 Task 11 out of 720 participants (Russian 7th, French 8th, Hausa 8th, Hindi 9th).</div>
+        </div>
+
       </div>
     </div>
   </section>
 
-  <section id="publications" class="home-section">
+  <!-- ==================== PUBLICATIONS ==================== -->
+  <section id="publications" class="home-section bg-alternate">
     <div class="container">
-      <div class="row">
-        <div class="col-12 col-lg-2">
-          <h1>Publications</h1>
+      <h1 class="section-heading">📚 Publications</h1>
+
+      <div class="pub-stats">
+        <strong>185+ Citations</strong> · <strong>h-index: 3</strong> ·
+        <a href="https://scholar.google.com/citations?user=iZSvkDoAAAAJ&hl=en&authuser=2" target="_blank"><i class="ai ai-google-scholar"></i> Google Scholar Profile</a>
+      </div>
+
+      <div class="pub-list">
+
+        <div class="pub-item">
+          <div class="pub-title"><a href="https://arxiv.org/abs/2604.06817" target="_blank">SemEval-2026 Task 9: Detecting Multilingual, Multicultural and Multievent Online Polarization</a></div>
+          <div class="pub-authors">Usman Naseem, …, <strong>P Sam Sahil</strong>, …, Seid Muhie Yimam</div>
+          <div class="pub-venue">Official Task Description Paper · ACL Anthology (SemEval 2026)<span class="award-badge">🥈 Runner-Up Award</span></div>
+          <p class="pub-summary">Co-organized a global shared task with 67 participating teams, analyzing state-of-the-art LLM performance on online polarization across 22 languages.</p>
+          <div class="btn-links">
+            <a class="btn btn-outline-primary btn-sm" href="https://arxiv.org/abs/2604.06817" target="_blank">arXiv</a>
+            <a class="btn btn-outline-primary btn-sm" href="https://polar-semeval.github.io/tasks.html" target="_blank">Website</a>
+          </div>
         </div>
-        <div class="col-12 col-lg-10">
-          <div class="mb-4">
-            <h4><a href="https://agentsofchaos.baulab.info/" target="_blank">Agents of Chaos</a></h4>
-            <div class="text-muted small">
-              Natalie Shapira, ..., <strong>P Sam Sahil</strong>, ..., David Bau
-            </div>
-            <div class="text-muted small"><em>Preprint (arXiv:2602.20021), 2026</em></div>
-            <div class="btn-links mt-2">
-              <a class="btn btn-outline-primary btn-sm" href="https://arxiv.org/abs/2602.20021" target="_blank">arXiv</a>
-              <a class="btn btn-outline-primary btn-sm" href="https://agentsofchaos.baulab.info/" target="_blank">Website</a>
-            </div>
-          </div>
-            
-          <div class="mb-4">
-            <h4><a href="#">POLAR: A Benchmark for Multilingual, Multicultural, and Multi-Event Online Polarization</a></h4>
-            <div class="text-muted small">
-              Usman Naseem, ..., <strong>P Sam Sahil</strong>, ..., Seid Muhie Yimam
-            </div>
-            <div class="text-muted small"><em>Preprint (arXiv:2505.20624), 2026</em></div>
-            <div class="btn-links mt-2">
-              <a class="btn btn-outline-primary btn-sm" href="https://arxiv.org/abs/2505.20624">PDF</a>
-              <a class="btn btn-outline-primary btn-sm" href="#">Code</a>
-            </div>
-          </div>
 
-          <div class="mb-4">
-            <h4><a href="#">Team A at SemEval-2025 Task 11: Breaking Language Barriers in Emotion Detection</a></h4>
-            <div class="text-muted small">
-              <strong>P Sam Sahil</strong>, Anupam Jamatia
-            </div>
-            <div class="text-muted small"><em>SemEval 2025 (ACL)</em></div>
-            <div class="btn-links mt-2">
-              <a class="btn btn-outline-primary btn-sm" href="https://aclanthology.org/2025.semeval-1.12/">ACL Anthology</a>
-            </div>
+        <div class="pub-item">
+          <div class="pub-title"><a href="https://arxiv.org/abs/2505.20624" target="_blank">POLAR: A Benchmark for Multilingual, Multicultural, and Multi-Event Online Polarization</a></div>
+          <div class="pub-authors">Usman Naseem, …, <strong>P Sam Sahil</strong>, …, Seid Muhie Yimam</div>
+          <div class="pub-venue">ACL 2026 Findings<span class="award-badge">🏆 Best Paper Award (EEUCA)</span></div>
+          <p class="pub-summary">Developed a comprehensive benchmark for detecting online polarization across 25+ languages.</p>
+          <div class="btn-links">
+            <a class="btn btn-outline-primary btn-sm" href="https://arxiv.org/abs/2505.20624" target="_blank">arXiv</a>
           </div>
-
-           <div class="mb-4">
-            <h4><a href="#">Synergizing Contextual Semantics and Moral Knowledge Graphs</a></h4>
-            <div class="text-muted small">
-              <strong>P Sam Sahil</strong>, Anupam Jamatia, Kunal Chakma
-            </div>
-            <div class="text-muted small"><em>Under Review</em></div>
-            <div class="btn-links mt-2">
-              <a class="btn btn-outline-primary btn-sm" href="https://www.authorea.com/doi/full/10.22541/au.175440469.97011244/v1">Preprint</a>
-            </div>
-          </div>
-
         </div>
+
+        <div class="pub-item">
+          <div class="pub-title">LLM Safety Alignment in Low-Resource Languages: A Systematic Literature Review</div>
+          <div class="pub-authors">Lemofouet Valdini Douglace, …, <strong>P Sam Sahil</strong>, …, Shamsuddeen Hassan Muhammad</div>
+          <div class="pub-venue">Accepted (Poster) · IJCAI 2026 Workshop LM4UC</div>
+          <p class="pub-summary">Conducted a Systematic Literature Review (PRISMA 2020) of LLM safety alignment in African and low-resource languages; analyzed 50 papers to identify gaps in culturally specific harms and benchmarking methods.</p>
+        </div>
+
+        <div class="pub-item">
+          <div class="pub-title"><a href="https://app.box.com/s/2oetesqmx818qeo51y5tjs6j06l1d2t9" target="_blank">The Illusion of Cross-Lingual Safety in Low-Resourced Languages</a></div>
+          <div class="pub-authors">Abigail Oppong*, <strong>P Sam Sahil*</strong>, …, Seid Muhie Yimam <span class="text-muted">(*equal contribution)</span></div>
+          <div class="pub-venue">Preprint</div>
+          <p class="pub-summary">Proposed a Latent Geometric Framework to probe hidden-state refusal representations, demonstrating severe cross-lingual transfer limitations across Twi, Hausa, Amharic, and Swahili using the LoDNA dataset.</p>
+          <div class="btn-links">
+            <a class="btn btn-outline-primary btn-sm" href="https://app.box.com/s/2oetesqmx818qeo51y5tjs6j06l1d2t9" target="_blank">PDF</a>
+          </div>
+        </div>
+
+        <div class="pub-item">
+          <div class="pub-title"><a href="https://arxiv.org/abs/2602.20021" target="_blank">Agents of Chaos</a></div>
+          <div class="pub-authors">Natalie Shapira, …, <strong>P Sam Sahil</strong>, …, David Bau</div>
+          <div class="pub-venue">Technical Report (arXiv:2602.20021)</div>
+          <p class="pub-summary">Adversarial stress-testing of agentic AI with researchers from Harvard, MIT, and Stanford, identifying critical vulnerabilities in multi-user interaction security models. Featured in <a href="https://www.science.org/content/article/ai-algorithms-can-become-agents-chaos" target="_blank">Science</a>, <a href="https://timesofindia.indiatimes.com/city/bengaluru/when-ai-gets-keys-agents-of-chaos-leak-secrets-wipe-systems/articleshow/128804037.cms" target="_blank">Times of India</a>, <a href="https://www.zdnet.com/article/ai-agents-are-out-of-control-mit-study/" target="_blank">ZDNet</a>, and <a href="https://open.substack.com/pub/importai/p/import-ai-447-the-agi-economy-testing" target="_blank">Import AI</a>.</p>
+          <div class="btn-links">
+            <a class="btn btn-outline-primary btn-sm" href="https://arxiv.org/abs/2602.20021" target="_blank">arXiv</a>
+            <a class="btn btn-outline-primary btn-sm" href="https://agentsofchaos.baulab.info/" target="_blank">Website</a>
+          </div>
+        </div>
+
+        <div class="pub-item">
+          <div class="pub-title"><a href="https://mechanistic-interpretability-lab.pubpub.org/pub/0058vfby/" target="_blank">Beyond Auto-Interpretability: Mapping a Hierarchical Math Circuit in Gemma-2-2B via Gradient-Based Patchscopes</a></div>
+          <div class="pub-authors"><strong>P Sam Sahil</strong>, Joseph Miller</div>
+          <div class="pub-venue">Technical Report</div>
+          <div class="btn-links">
+            <a class="btn btn-outline-primary btn-sm" href="https://mechanistic-interpretability-lab.pubpub.org/pub/0058vfby/" target="_blank">Report</a>
+            <a class="btn btn-outline-primary btn-sm" href="https://github.com/P-SAM-SAHIL/GradientBased-Patchscope-for-Neuron" target="_blank">Code</a>
+          </div>
+        </div>
+
+        <div class="pub-item">
+          <div class="pub-title"><a href="https://aclanthology.org/2025.semeval-1.12/" target="_blank">Team A at SemEval-2025 Task 11: Breaking Language Barriers in Emotion Detection</a></div>
+          <div class="pub-authors"><strong>P Sam Sahil</strong>, Anupam Jamatia</div>
+          <div class="pub-venue">SemEval 2025 (ACL)</div>
+          <div class="btn-links">
+            <a class="btn btn-outline-primary btn-sm" href="https://aclanthology.org/2025.semeval-1.12/" target="_blank">ACL Anthology</a>
+          </div>
+        </div>
+
       </div>
     </div>
   </section>
 
-  <section id="projects" class="home-section bg-alternate">
+  <!-- ==================== PROJECTS ==================== -->
+  <section id="projects" class="home-section">
     <div class="container">
+      <h1 class="section-heading">💻 Selected Projects</h1>
       <div class="row">
-        <div class="col-12 text-center mb-4">
-          <h1>Selected Projects</h1>
+
+        <div class="col-md-6">
+          <div class="card">
+            <div class="card-text">
+              <h4>The Ghost in the Machine</h4>
+              <p>Interpretable AI-text detection using Gemma-2-2B and Sparse Autoencoders: mapped Layer-20 residual stream activations to Sparse Feature Vectors, achieving 99% accuracy on DAIGT V2 with an XGBoost classifier. Top predictive features validated via Neuronpedia.</p>
+              <div class="btn-links">
+                <a class="btn btn-outline-primary btn-sm" href="https://github.com/P-SAM-SAHIL/The-Ghost-in-the-Machine-P-SAM-SAHIL" target="_blank">Code</a>
+              </div>
+            </div>
+          </div>
         </div>
-      </div>
-      <div class="row">
-        
+
         <div class="col-md-6">
           <div class="card">
             <div class="card-text">
               <h4>Automated Circuit Analysis</h4>
-              <p class="mb-2">Designed a fully automated pipeline for discovering, interpreting, and validating task-specific causal circuits in transformer models.</p>
+              <p>Designed a fully automated pipeline for discovering, interpreting, and validating task-specific causal circuits in transformer models.</p>
               <div class="btn-links">
-                <a class="btn btn-outline-primary btn-sm" href="https://github.com/P-SAM-SAHIL/Automated-Circuit-Analysis">Code</a>
+                <a class="btn btn-outline-primary btn-sm" href="https://github.com/P-SAM-SAHIL/Automated-Circuit-Analysis" target="_blank">Code</a>
               </div>
             </div>
           </div>
@@ -409,9 +600,9 @@
           <div class="card">
             <div class="card-text">
               <h4>Llama-3.2 Vision Radiology</h4>
-              <p class="mb-2">Fine-tuned Llama-3.2-11B-Vision-Instruct via LoRA for efficient adaptation to radiology image captioning using Unsloth.</p>
+              <p>Fine-tuned Llama-3.2-11B-Vision-Instruct via LoRA for efficient adaptation to radiology image captioning using Unsloth.</p>
               <div class="btn-links">
-                <a class="btn btn-outline-primary btn-sm" href="https://github.com/P-SAM-SAHIL/LLama-3.2-11b-vision-instruct-Fine-tune">Code</a>
+                <a class="btn btn-outline-primary btn-sm" href="https://github.com/P-SAM-SAHIL/LLama-3.2-11b-vision-instruct-Fine-tune" target="_blank">Code</a>
               </div>
             </div>
           </div>
@@ -421,7 +612,7 @@
           <div class="card">
             <div class="card-text">
               <h4>AI4Democracy Platform</h4>
-              <p class="mb-2">Monitoring platform analyzing antidemocratic narratives across 500+ daily sources using RoBERTa and Llama 2 pipelines.</p>
+              <p>Automated monitoring platform detecting antidemocratic narratives across 500+ daily web-scraped sources, with a multi-tiered classification pipeline using RoBERTa, Llama 2, and Gemma 2.</p>
               <div class="btn-links">
                 <a class="btn btn-outline-primary btn-sm" href="#">Details</a>
               </div>
@@ -433,9 +624,40 @@
     </div>
   </section>
 
+  <!-- ==================== SKILLS ==================== -->
+  <section id="skills" class="home-section bg-alternate">
+    <div class="container">
+      <h1 class="section-heading">🛠️ Technical Skills</h1>
+
+      <div class="skill-group">
+        <div class="skill-label"><i class="fas fa-code"></i>Programming</div>
+        <div class="skills-row">
+          <span class="skill-pill">Python</span>
+          <span class="skill-pill">C++</span>
+          <span class="skill-pill">LaTeX</span>
+        </div>
+      </div>
+
+      <div class="skill-group">
+        <div class="skill-label"><i class="fas fa-toolbox"></i>Libraries &amp; Tools</div>
+        <div class="skills-row">
+          <span class="skill-pill">TensorFlow</span>
+          <span class="skill-pill">PyTorch</span>
+          <span class="skill-pill">scikit-learn</span>
+          <span class="skill-pill">Hugging Face</span>
+          <span class="skill-pill">Pandas</span>
+          <span class="skill-pill">NumPy</span>
+          <span class="skill-pill">Matplotlib</span>
+          <span class="skill-pill">Seaborn</span>
+        </div>
+      </div>
+
+    </div>
+  </section>
+
   <footer class="text-center py-4 text-muted small">
     <div class="container">
-      <p>&copy; 2026 P Sam Sahil. Powered by Bootstrap.</p>
+      <p>&copy; 2026 P Sam Sahil · Powered by Bootstrap</p>
     </div>
   </footer>
 
